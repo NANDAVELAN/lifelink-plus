@@ -3,6 +3,22 @@ import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
+
+/** Turns Firebase Auth error codes into messages people understand. */
+export function authMessage(err: any): string {
+  const messages: Record<string, string> = {
+    'auth/invalid-credential': 'Wrong email or password.',
+    'auth/wrong-password': 'Wrong email or password.',
+    'auth/user-not-found': 'Wrong email or password.',
+    'auth/email-already-in-use': 'An account with this email already exists. Sign in instead.',
+    'auth/invalid-email': 'That email address is not valid.',
+    'auth/weak-password': 'Use a password of at least 6 characters.',
+    'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.',
+    'auth/popup-closed-by-user': 'The Google sign-in window was closed.',
+    'auth/network-request-failed': 'No connection. Check your internet and try again.',
+  };
+  return messages[err?.code] ?? 'Something went wrong. Please try again.';
+}
 import { motion } from 'motion/react';
 import { Heart, Mail, Lock, AlertCircle } from 'lucide-react';
 
@@ -19,7 +35,8 @@ export default function Login() {
       const role = userDoc.data()?.role;
       navigate(`/dashboard/${role}`);
     } else {
-      setError("User profile not found. Please register.");
+      // Signed in with Google but never registered: finish sign-up by choosing a role.
+      navigate('/register');
     }
   };
 
@@ -30,7 +47,7 @@ export default function Login() {
       const result = await signInWithPopup(auth, provider);
       await navigateByRole(result.user.uid);
     } catch (err: any) {
-      setError(err.message);
+      setError(authMessage(err));
     } finally {
       setLoading(false);
     }
@@ -45,7 +62,7 @@ export default function Login() {
       const result = await signInWithEmailAndPassword(auth, email, password);
       await navigateByRole(result.user.uid);
     } catch (err: any) {
-      setError("Invalid email or password");
+      setError(authMessage(err));
     } finally {
       setLoading(false);
     }
@@ -118,6 +135,8 @@ export default function Login() {
         </div>
 
         <button
+          type="button"
+          disabled={loading}
           onClick={handleGoogleSignIn}
           className="w-full border-2 border-slate-100 rounded-[1.5rem] py-5 font-bold flex items-center justify-center gap-4 hover:bg-slate-50 transition-all text-slate-700 hover:border-slate-200 shadow-sm"
         >
@@ -126,7 +145,7 @@ export default function Login() {
         </button>
 
         <p className="text-center mt-10 text-slate-500 text-sm font-bold">
-          New here? <Link to="/register" className="text-primary-600 hover:primary-700 underline decoration-2 underline-offset-4">Create mission account</Link>
+          New here? <Link to="/register" className="text-primary-600 hover:text-primary-700 underline decoration-2 underline-offset-4">Create an account</Link>
         </p>
       </motion.div>
     </div>

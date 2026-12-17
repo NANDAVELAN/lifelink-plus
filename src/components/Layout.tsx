@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
+import NotificationBell from './NotificationBell';
 import { 
   LayoutDashboard, 
   ClipboardList, 
@@ -10,19 +11,15 @@ import {
   User, 
   Settings, 
   LogOut, 
-  Bell, 
   Menu, 
   X, 
   Heart,
-  PlusCircle,
-  Megaphone,
-  Briefcase
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function Layout() {
-  const { role, user } = useAuth();
+  const { role, displayName } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -50,18 +47,6 @@ export default function Layout() {
       icon: Calendar, 
       path: '/events',
       show: true 
-    },
-    { 
-      label: 'My Impact', 
-      icon: Briefcase, 
-      path: '/impact',
-      show: role === 'volunteer' 
-    },
-    { 
-      label: 'Campaigns', 
-      icon: Megaphone, 
-      path: '/campaigns',
-      show: role === 'ngo' 
     },
     { 
       label: 'Profile', 
@@ -111,8 +96,8 @@ export default function Layout() {
 
         <div className="p-6">
           <div className="p-5 bg-slate-50 rounded-3xl border border-slate-100 mb-6">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Community Hub</p>
-            <p className="text-sm text-slate-600 leading-relaxed font-medium">Join our global network of change makers.</p>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Signed in as</p>
+            <p className="text-sm text-slate-600 leading-relaxed font-medium truncate">{displayName}</p>
           </div>
           
           <button 
@@ -132,33 +117,31 @@ export default function Layout() {
           <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <button 
               className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl"
+              aria-label="Open menu"
               onClick={() => setIsMobileMenuOpen(true)}
             >
               <Menu className="w-6 h-6" />
             </button>
 
             <div className="hidden lg:block">
-              <h2 className="text-xl font-display font-bold text-slate-900 capitalize tracking-tight">
-                {location.pathname.split('/').pop()?.replace('-', ' ') || 'Overview'}
+              <h2 className="text-xl font-display font-bold text-slate-900 tracking-tight">
+                {menuItems.find((item) => item.path === location.pathname)?.label ?? 'LifeLink+'}
               </h2>
             </div>
 
             <div className="flex items-center gap-5">
-              <button className="p-2.5 text-slate-400 hover:text-slate-900 transition-all relative hover:bg-slate-100 rounded-xl group">
-                <Bell className="w-6 h-6 group-hover:rotate-12" />
-                <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-accent-600 rounded-full border-2 border-white" />
-              </button>
+              <NotificationBell />
               
               <div className="flex items-center gap-4 pl-5 border-l border-slate-200">
                 <div className="text-right hidden sm:block">
-                  <p className="text-sm font-bold text-slate-900 leading-none mb-1.5">{user?.displayName || 'User'}</p>
+                  <p className="text-sm font-bold text-slate-900 leading-none mb-1.5">{displayName}</p>
                   <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    {role}
+                    {role === 'ngo' ? 'NGO' : role}
                   </span>
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-primary-600 to-primary-400 flex items-center justify-center text-white font-bold border-2 border-white shadow-md transform hover:rotate-3 transition-transform cursor-pointer">
-                  {user?.displayName ? user.displayName[0] : (user?.email ? user.email[0] : 'U').toUpperCase()}
-                </div>
+                <Link to="/profile" aria-label="Your profile" className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-primary-600 to-primary-400 flex items-center justify-center text-white font-bold border-2 border-white shadow-md transform hover:rotate-3 transition-transform">
+                  {(displayName[0] || 'U').toUpperCase()}
+                </Link>
               </div>
             </div>
           </div>

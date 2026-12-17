@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Heart, Users, Shield, ArrowRight, Zap, Globe, MessageSquare } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { Heart, Users, Shield, ArrowRight, Zap, MessageSquare, ClipboardList } from 'lucide-react';
 
 export default function Landing() {
   return (
@@ -45,7 +44,7 @@ export default function Landing() {
               <span className="text-primary-600">Empowering Communities.</span>
             </h1>
             <p className="max-w-2xl mx-auto text-xl text-slate-500 mb-12 leading-relaxed font-medium">
-              LifeLink+ leverages Gemini AI to orchestrate emergency response, resource allocation, and verified volunteer impact in real-time.
+              Report a community need in plain words. Gemini AI sorts it by category and urgency, verified NGOs take it on, and volunteers join the drives that fit their skills.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
               <Link to="/register" className="w-full sm:w-auto bg-slate-900 text-white px-10 py-5 rounded-2xl text-lg font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-2 group shadow-2xl shadow-slate-200 hover:scale-105 active:scale-95">
@@ -66,9 +65,9 @@ export default function Landing() {
             <div className="absolute -inset-10 bg-gradient-to-r from-primary-100/50 to-accent-100/30 rounded-[3rem] blur-[80px] opacity-40 -z-10" />
             <div className="bg-white/80 backdrop-blur-xl rounded-[3rem] border border-slate-200/60 shadow-2xl p-6 sm:p-12 overflow-hidden">
                <div className="grid grid-cols-1 md:grid-cols-3 gap-12 sm:gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-                  <StatCard label="Active Volunteers" value="12k+" icon={<Users className="text-primary-600" />} />
-                  <StatCard label="NGO Partners" value="450+" icon={<Shield className="text-sky-600" />} />
-                  <StatCard label="Resolved Cases" value="25k+" icon={<Zap className="text-accent-600" />} />
+                  <StatCard label="Volunteers" value="Report & join" icon={<Users className="text-primary-600" />} />
+                  <StatCard label="NGOs" value="Act & organise" icon={<Shield className="text-sky-600" />} />
+                  <StatCard label="Admins" value="Verify & guide" icon={<Zap className="text-accent-600" />} />
                </div>
             </div>
           </motion.div>
@@ -79,24 +78,24 @@ export default function Landing() {
       <section className="py-32 bg-slate-50/50">
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <div className="max-w-3xl mx-auto text-center mb-20">
-            <h2 className="text-4xl sm:text-5xl font-display font-bold text-slate-900 mb-6 tracking-tight">Revolutionizing Impact</h2>
-            <p className="text-xl text-slate-500 font-medium leading-relaxed">Intelligence meets empathy. Our ecosystem streamlines every step of community aid.</p>
+            <h2 className="text-4xl sm:text-5xl font-display font-bold text-slate-900 mb-6 tracking-tight">How it works</h2>
+            <p className="text-xl text-slate-500 font-medium leading-relaxed">From a single report to a finished drive, every step is tracked.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <FeatureCard 
               icon={<MessageSquare className="w-7 h-7 text-primary-600" />}
-              title="AI Classification"
-              desc="Our custom Gemini model parses reports instantly, identifying critical needs and routing to specific local responders."
+              title="AI triage"
+              desc="Gemini turns a plain-language report into a title, category, urgency and the kind of NGO best placed to help. You check it before it is published."
             />
             <FeatureCard 
               icon={<Zap className="w-7 h-7 text-accent-600" />}
-              title="Smart Matchmaking"
-              desc="Algorithmic dispatch ties volunteer expertise and geographic proximity to active cases for 3x faster response times."
+              title="Matched volunteering"
+              desc="Volunteers list their skills and interests, and see the events that fit them best, with a match score that shows why."
             />
              <FeatureCard 
-              icon={<Globe className="w-7 h-7 text-sky-600" />}
-              title="Transparency Map"
-              desc="Every contribution is trackable. Watch your community evolve through high-resolution data visualizations."
+              icon={<ClipboardList className="w-7 h-7 text-sky-600" />}
+              title="Tracked to the end"
+              desc="Each case moves from reported to resolved, and the reporter is notified at every step. NGOs are verified by admins before they earn the badge."
             />
           </div>
         </div>
@@ -111,7 +110,7 @@ function StatCard({ label, value, icon }: { label: string, value: string, icon: 
       <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center mb-4">
         {icon}
       </div>
-      <div className="text-4xl font-bold text-gray-900 mb-1">{value}</div>
+      <div className="text-2xl font-bold text-gray-900 mb-1">{value}</div>
       <div className="text-sm font-medium text-gray-500 uppercase tracking-wider">{label}</div>
     </div>
   );

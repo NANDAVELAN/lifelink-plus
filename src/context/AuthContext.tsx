@@ -1,66 +1,65 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
+import type { Role, UserProfile } from '../lib/types';
 
 interface AuthContextType {
   user: User | null;
-  role: 'volunteer' | 'ngo' | 'admin' | null;
+  profile: UserProfile | null;
+  role: Role | null;
+  displayName: string;
   loading: boolean;
-  isAdmin: boolean;
-  isNGO: boolean;
-  isVolunteer: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  profile: null,
   role: null,
+  displayName: '',
   loading: true,
-  isAdmin: false,
-  isNGO: false,
-  isVolunteer: false,
 });
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [role, setRole] = useState<'volunteer' | 'ngo' | 'admin' | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setUser(user);
-      if (user) {
-        try {
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (userDoc.exists()) {
-            setRole(userDoc.data().role);
-          } else {
-            // New user, role will be set during signup
-            setRole(null);
-          }
-        } catch (error) {
-          console.error("Error fetching user role:", error);
-        }
-      } else {
-        setRole(null);
+    let stopProfile = () => {};
+    const stopAuth = onAuthStateChanged(auth, (next) => {
+      stopProfile();
+      setUser(next);
+      if (!next) {
+        setProfile(null);
+        setLoading(false);
+        return;
       }
-      setLoading(false);
+      setLoading(true);
+      // Live: right after sign-up the profile document appears a moment after the account.
+      stopProfile = onSnapshot(
+        doc(db, 'users', next.uid),
+        (snap) => {
+          setProfile(snap.exists() ? (snap.data() as UserProfile) : null);
+          setLoading(false);
+        },
+        (error) => {
+          console.error('Could not load profile:', error);
+          setProfile(null);
+          setLoading(false);
+        },
+      );
     });
-
-    return () => unsubscribe();
+    return () => {
+      stopProfile();
+      stopAuth();
+    };
   }, []);
 
+  const displayName = profile?.name || user?.displayName || user?.email?.split('@')[0] || '';
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        role,
-        loading,
-        isAdmin: role === 'admin',
-        isNGO: role === 'ngo',
-        isVolunteer: role === 'volunteer',
-      }}
-    >
+    <AuthContext.Provider value={{ user, profile, role: profile?.role ?? null, displayName, loading }}>
       {children}
     </AuthContext.Provider>
   );

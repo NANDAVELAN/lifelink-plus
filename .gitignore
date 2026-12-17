@@ -7,5 +7,5 @@ coverage/
 .env*
 !.env.example
 
-# Firebase project config: copy from firebase-applet-config.example.json
-firebase-applet-config.json
+firebase-debug.log
+firestore-debug.log
