@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and roles",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["volunteer", "ngo", "admin"] },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "interests": { "type": "array", "items": { "type": "string" } },
+        "availability": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Case": {
+      "title": "Impact Case",
+      "description": "A reported issue or need in the community",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "urgency": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "location": { "type": "object" },
+        "status": { "type": "string", "enum": ["reported", "assigned", "ongoing", "resolved", "closed"] },
+        "createdBy": { "type": "string" },
+        "assignedNgo": { "type": "string" },
+        "assignedVolunteers": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "aiSummary": { "type": "string" },
+        "suggestedNgoType": { "type": "string" }
+      },
+      "required": ["title", "description", "status", "createdBy"]
+    },
+    "NGO": {
+      "title": "NGO Profile",
+      "description": "Non-Governmental Organization details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "orgName": { "type": "string" },
+        "about": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "contact": { "type": "string" },
+        "stats": { "type": "object" }
+      },
+      "required": ["uid", "orgName"]
+    },
+    "Event": {
+      "title": "Community Event",
+      "description": "Campaign or drive organized by an NGO",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ngoId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "requiredVolunteers": { "type": "number" },
+        "joinedUsers": { "type": "array", "items": { "type": "string" } },
+        "generatedCard": { "type": "object" },
+        "status": { "type": "string", "enum": ["upcoming", "active", "completed", "cancelled"] }
+      },
+      "required": ["ngoId", "title", "description", "date", "status"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "read"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "Users of the platform" },
+    "/cases/{caseId}": { "schema": "Case", "description": "Issue reports" },
+    "/ngos/{ngoId}": { "schema": "NGO", "description": "NGO organizations" },
+    "/events/{eventId}": { "schema": "Event", "description": "Campaign drives" },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "User notifications" }
+  }
+}

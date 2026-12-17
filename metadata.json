@@ -1,0 +1,6 @@
+{
+  "name": "LifeLink+",
+  "description": "An AI-powered social impact platform connecting volunteers, NGOs, and admins to solve local problems.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["Real-time collaboration", "AI-powered matching", "Impact tracking"]
+}
