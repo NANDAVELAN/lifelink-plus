@@ -111,3 +111,11 @@ src/
 
 - The AI rate limit is kept in the server's memory, so it resets on restart and is per server instance.
 - Recommendations match words in an event's text against a volunteer's skills and interests; they do not use location.
+
+## Contributing
+
+Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup and how to pick an issue.
+
+## License
+
+[MIT](LICENSE)
