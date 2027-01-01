@@ -6,7 +6,7 @@ import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, serverTimesta
 import { useAuth } from '../context/AuthContext';
 import { apiPost, db } from '../lib/firebase';
 import { cn, formatDate } from '../lib/utils';
-import { NGO_STATUS_FLOW, isPast, spotsLeft, todayISO, validateEvent } from '../lib/logic';
+import { NGO_STATUS_FLOW, isApprovedNgo, isPast, spotsLeft, todayISO, validateEvent } from '../lib/logic';
 import { acceptCase, cancelEvent, friendlyError, setCaseStatus } from '../lib/data';
 import { ErrorBanner, UrgencyBadge } from './VolunteerDashboard';
 import type { CampaignCard as CampaignCardType, CaseDoc, EventDoc, NgoProfile } from '../lib/types';
@@ -70,8 +70,9 @@ export default function NGODashboard() {
             </p>
           </div>
         </div>
-        <button onClick={() => setIsCampaignModalOpen(true)}
-          className="bg-primary-600 text-white px-8 py-5 rounded-2xl font-bold hover:bg-primary-700 transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary-600/20">
+        <button onClick={() => setIsCampaignModalOpen(true)} disabled={!isApprovedNgo(ngo)}
+          title={isApprovedNgo(ngo) ? undefined : 'Available once an admin approves your organisation'}
+          className="bg-primary-600 text-white px-8 py-5 rounded-2xl font-bold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary-600/20">
           <Plus className="w-6 h-6" /> Launch campaign
         </button>
       </div>
@@ -100,7 +101,9 @@ export default function NGODashboard() {
           {campaigns.map((c) => <CampaignCard key={c.id} event={c} onCancel={() => run(() => cancelEvent(c))} />)}
           {campaigns.length === 0 && (
             <Empty text="No campaigns yet.">
-              <button onClick={() => setIsCampaignModalOpen(true)} className="mt-4 text-primary-600 font-black text-sm hover:underline">Launch your first drive →</button>
+              {isApprovedNgo(ngo)
+                ? <button onClick={() => setIsCampaignModalOpen(true)} className="mt-4 text-primary-600 font-black text-sm hover:underline">Launch your first drive →</button>
+                : <p className="mt-4 text-amber-700 font-bold text-sm">You can launch drives once an admin approves your organisation.</p>}
             </Empty>
           )}
         </div>
@@ -110,7 +113,9 @@ export default function NGODashboard() {
         <div className="space-y-6">
           {unassigned.map((c) => (
             <CaseInboxItem key={c.id} item={c}>
-              <ActionButton onClick={() => run(() => acceptCase(c, user!.uid, orgName))}>Take this case</ActionButton>
+              {isApprovedNgo(ngo)
+                ? <ActionButton onClick={() => run(() => acceptCase(c, user!.uid, orgName))}>Take this case</ActionButton>
+                : <span className="bg-amber-50 text-amber-700 font-bold text-xs uppercase tracking-widest px-5 py-3 rounded-2xl">{ngo?.rejected ? 'Not approved' : 'Awaiting verification'}</span>}
             </CaseInboxItem>
           ))}
           {unassigned.length === 0 && <Empty text="No open cases. New reports appear here." />}

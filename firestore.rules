@@ -11,6 +11,14 @@ service cloud.firestore {
     }
     function isAdmin() { return hasRole('admin'); }
     function isNGO() { return hasRole('ngo'); }
+    function ngoProfile() { return get(/databases/$(database)/documents/ngos/$(request.auth.uid)).data; }
+    // An admin has approved this NGO and has not rejected it.
+    function isApprovedNGO() {
+      return isNGO()
+        && exists(/databases/$(database)/documents/ngos/$(request.auth.uid))
+        && ngoProfile().verified == true
+        && ngoProfile().get('rejected', false) == false;
+    }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     // Deny anything not allowed below.
@@ -52,8 +60,8 @@ service cloud.firestore {
         // The reporter can correct their own report.
         (signedIn() && resource.data.createdBy == request.auth.uid
           && changed().hasOnly(['title', 'description', 'location', 'updatedAt']))
-        // An NGO can take an unassigned case...
-        || (isNGO() && resource.data.get('assignedNgo', null) == null
+        // An approved NGO can take an unassigned case...
+        || (isApprovedNGO() && resource.data.get('assignedNgo', null) == null
           && changed().hasOnly(['assignedNgo', 'status', 'updatedAt'])
           && request.resource.data.assignedNgo == request.auth.uid
           && request.resource.data.status == 'assigned')
@@ -67,7 +75,7 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read: if signedIn();
-      allow create: if isNGO()
+      allow create: if isApprovedNGO()
         && request.resource.data.ngoId == request.auth.uid
         && request.resource.data.joinedUsers.size() == 0
         && request.resource.data.requiredVolunteers is int
