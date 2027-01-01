@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { badgeProgress, isPast, matchScore, parseList, resolutionRate, spotsLeft, todayISO, validateEvent, countBy } from './logic.ts';
+import { badgeProgress, isApprovedNgo, isPast, matchScore, parseList, resolutionRate, spotsLeft, todayISO, validateEvent, countBy } from './logic.ts';
 
 test('parseList trims, drops blanks and duplicates', () => {
   assert.deepEqual(parseList(' Teaching, art ,, Art, first aid '), ['Teaching', 'art', 'first aid']);
@@ -17,6 +17,14 @@ test('matchScore counts skills found in the event text', () => {
 test('matchScore uses AI card hashtags and multi-word skills', () => {
   const event = { title: 'Beach drive', description: 'Cleanup', generatedCard: { title: '', summary: 'Bring gloves', cta: '', posterCopy: '', socialCaption: '', hashtags: ['#OceanCare', '#first', '#aid'] } };
   assert.equal(matchScore(event, ['first aid']), 100);
+});
+
+test('isApprovedNgo needs approval and no rejection', () => {
+  assert.equal(isApprovedNgo({ verified: true }), true);
+  assert.equal(isApprovedNgo({ verified: true, rejected: false }), true);
+  assert.equal(isApprovedNgo({ verified: false }), false);
+  assert.equal(isApprovedNgo({ verified: true, rejected: true }), false);
+  assert.equal(isApprovedNgo(null), false);
 });
 
 test('spotsLeft never goes below zero', () => {
