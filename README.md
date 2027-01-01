@@ -1,8 +1,8 @@
 # LifeLink+
 
-A community help platform. Volunteers report local needs in plain words, Gemini AI sorts each report by category and urgency, verified NGOs take on the cases and run volunteer drives, and admins keep the platform trustworthy.
+A community help platform. Volunteers report local needs in plain words, AI sorts each report by category and urgency, verified NGOs take on the cases and run volunteer drives, and admins keep the platform trustworthy.
 
-Built with React 19, TypeScript, Tailwind CSS, Express, Firebase Authentication, Cloud Firestore and the Gemini API.
+Built with React 19, TypeScript, Tailwind CSS, Express, Firebase Authentication, Cloud Firestore and the OpenRouter API.
 
 ## What each role can do
 
@@ -11,7 +11,7 @@ Built with React 19, TypeScript, Tailwind CSS, Express, Firebase Authentication,
 | Report a need: AI suggests the title, category, urgency and the kind of NGO that should help, and the volunteer checks it before publishing | See every open case and take one on | See live platform numbers: volunteers, NGOs, open cases, resolution rate |
 | Follow their reports from *reported* to *resolved*, with a notification at each step | Move their cases through *assigned → ongoing → resolved* | Approve or reject NGOs; only approved NGOs show the *Verified* badge |
 | Browse and join volunteer events, or leave them | Launch events, optionally with an AI-written campaign card and social caption | Change the status of any case |
-| Get event recommendations scored against their skills and interests | Cancel an event; everyone who joined is notified | Ask Gemini for three recommendations based on the live numbers |
+| Get event recommendations scored against their skills and interests | Cancel an event; everyone who joined is notified | Ask the AI for three recommendations based on the live numbers |
 | Earn badges for events joined | Track sign-ups per campaign | |
 
 Everyone has a profile page and a notification bell.
@@ -24,11 +24,11 @@ flowchart LR
     B -- reads and writes, checked by firestore.rules --> F[(Cloud Firestore)]
     B -- ID token + request --> S[Express server]
     S -- verifies the token --> A
-    S -- prompt --> G[Gemini API]
+    S -- prompt --> G[OpenRouter API]
 ```
 
 - **The browser talks to Firestore directly.** [`firestore.rules`](firestore.rules) enforces who may do what, so the rules, not the UI, are the security boundary. For example: sign-up can only create volunteers or NGOs, an NGO cannot verify itself, a user can add or remove only themselves from an event and only while there is room, and profiles (with emails and phone numbers) are private to their owner and admins.
-- **The server only handles the AI.** Each `/api` route checks the caller's Firebase ID token, limits each user to `AI_REQUESTS_PER_MINUTE` requests, caps the input size, asks Gemini for JSON and validates every field it returns. The Gemini key never reaches the browser.
+- **The server only handles the AI.** Each `/api` route checks the caller's Firebase ID token, limits each user to `AI_REQUESTS_PER_MINUTE` requests, caps the input size, asks the model (through OpenRouter) for JSON and validates every field it returns. The OpenRouter key never reaches the browser.
 - **User text is treated as data.** Reports are wrapped in markers and the model is told not to follow instructions inside them; the category and urgency must come from fixed lists.
 
 ### Data model
@@ -43,7 +43,7 @@ flowchart LR
 
 ## Run it locally
 
-You need Node.js 20 or later, a Firebase project and a Gemini API key.
+You need Node.js 20 or later, a Firebase project and an OpenRouter API key.
 
 **1. Set up Firebase** (console.firebase.google.com):
 
@@ -63,7 +63,7 @@ You need Node.js 20 or later, a Firebase project and a Gemini API key.
 
 ```bash
 npm install
-cp .env.example .env        # then fill in the VITE_FIREBASE_* values and GEMINI_API_KEY
+cp .env.example .env        # then fill in the VITE_FIREBASE_* values and OPENROUTER_API_KEY
 npm run dev
 ```
 
