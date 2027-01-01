@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { Search, MapPin, ChevronDown, LayoutGrid, List as ListIcon, Tag } from 'lucide-react';
 import { motion } from 'motion/react';
 import { db } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { cn, formatDate } from '../lib/utils';
-import { NGO_STATUS_FLOW } from '../lib/logic';
+import { NGO_STATUS_FLOW, isApprovedNgo } from '../lib/logic';
 import { acceptCase, friendlyError, setCaseStatus } from '../lib/data';
 import { ErrorBanner, UrgencyBadge } from './VolunteerDashboard';
-import type { CaseDoc, CaseStatus } from '../lib/types';
+import type { CaseDoc, CaseStatus, NgoProfile } from '../lib/types';
 
 const FILTERS = ['all', 'reported', 'assigned', 'ongoing', 'resolved', 'closed'] as const;
 const ALL_STATUSES: CaseStatus[] = ['reported', 'assigned', 'ongoing', 'resolved', 'closed'];
@@ -16,6 +16,7 @@ const ALL_STATUSES: CaseStatus[] = ['reported', 'assigned', 'ongoing', 'resolved
 export default function CasesPage() {
   const { user, role, displayName } = useAuth();
   const [cases, setCases] = useState<CaseDoc[]>([]);
+  const [ngo, setNgo] = useState<NgoProfile | null>(null);
   const [view, setView] = useState<'grid' | 'list'>('list');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const [search, setSearch] = useState('');
@@ -39,6 +40,13 @@ export default function CasesPage() {
   }, [filter]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (role !== 'ngo' || !user) return;
+    getDoc(doc(db, 'ngos', user.uid))
+      .then((snap) => setNgo(snap.exists() ? (snap.data() as NgoProfile) : null))
+      .catch((e) => setError(friendlyError(e)));
+  }, [role, user]);
 
   const shown = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -95,7 +103,7 @@ export default function CasesPage() {
       <div className={cn('gap-8', view === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'flex flex-col')}>
         {shown.map((c) => (
           <CaseCard
-            key={c.id} data={c} view={view} role={role} uid={user?.uid}
+            key={c.id} data={c} view={view} role={role} uid={user?.uid} ngo={ngo}
             onAccept={() => run(() => acceptCase(c, user!.uid, displayName))}
             onStatus={(s) => run(() => setCaseStatus(c, s))}
           />
@@ -110,13 +118,13 @@ export default function CasesPage() {
   );
 }
 
-function CaseCard({ data, view, role, uid, onAccept, onStatus }: {
-  data: CaseDoc; view: 'grid' | 'list'; role: string | null; uid?: string;
+function CaseCard({ data, view, role, uid, ngo, onAccept, onStatus }: {
+  data: CaseDoc; view: 'grid' | 'list'; role: string | null; uid?: string; ngo: NgoProfile | null;
   onAccept: () => void; onStatus: (s: CaseStatus) => void;
 }) {
   const [open, setOpen] = useState(false);
   const mine = data.createdBy === uid;
-  const ngoCanAccept = role === 'ngo' && !data.assignedNgo;
+  const openToNgo = role === 'ngo' && !data.assignedNgo;
   const ngoOwns = role === 'ngo' && data.assignedNgo === uid;
   const nextStatus = ngoOwns ? NGO_STATUS_FLOW[NGO_STATUS_FLOW.indexOf(data.status) + 1] : undefined;
 
@@ -140,7 +148,9 @@ function CaseCard({ data, view, role, uid, onAccept, onStatus }: {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          {ngoCanAccept && <ActionButton primary onClick={onAccept}>Take this case</ActionButton>}
+          {openToNgo && (isApprovedNgo(ngo)
+            ? <ActionButton primary onClick={onAccept}>Take this case</ActionButton>
+            : <span className="bg-amber-50 text-amber-700 font-bold text-xs uppercase tracking-widest px-5 py-3 rounded-2xl">{ngo?.rejected ? 'Not approved' : 'Awaiting verification'}</span>)}
           {nextStatus && <ActionButton primary onClick={() => onStatus(nextStatus)}>Mark {nextStatus}</ActionButton>}
           {role === 'admin' && (
             <select aria-label="Change status" value={data.status} onChange={(e) => onStatus(e.target.value as CaseStatus)}

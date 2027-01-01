@@ -6,7 +6,7 @@ import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, serverTimesta
 import { useAuth } from '../context/AuthContext';
 import { apiPost, db } from '../lib/firebase';
 import { cn, formatDate } from '../lib/utils';
-import { NGO_STATUS_FLOW, isPast, spotsLeft, todayISO, validateEvent } from '../lib/logic';
+import { NGO_STATUS_FLOW, isApprovedNgo, isPast, spotsLeft, todayISO, validateEvent } from '../lib/logic';
 import { acceptCase, cancelEvent, friendlyError, setCaseStatus } from '../lib/data';
 import { ErrorBanner, UrgencyBadge } from './VolunteerDashboard';
 import type { CampaignCard as CampaignCardType, CaseDoc, EventDoc, NgoProfile } from '../lib/types';
@@ -110,7 +110,9 @@ export default function NGODashboard() {
         <div className="space-y-6">
           {unassigned.map((c) => (
             <CaseInboxItem key={c.id} item={c}>
-              <ActionButton onClick={() => run(() => acceptCase(c, user!.uid, orgName))}>Take this case</ActionButton>
+              {isApprovedNgo(ngo)
+                ? <ActionButton onClick={() => run(() => acceptCase(c, user!.uid, orgName))}>Take this case</ActionButton>
+                : <span className="bg-amber-50 text-amber-700 font-bold text-xs uppercase tracking-widest px-5 py-3 rounded-2xl">{ngo?.rejected ? 'Not approved' : 'Awaiting verification'}</span>}
             </CaseInboxItem>
           ))}
           {unassigned.length === 0 && <Empty text="No open cases. New reports appear here." />}
