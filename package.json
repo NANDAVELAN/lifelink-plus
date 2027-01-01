@@ -12,7 +12,6 @@
     "test": "node --import tsx --test src/lib/logic.test.ts"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "clsx": "^2.1.1",
@@ -39,5 +38,5 @@
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   },
-  "description": "Community impact platform connecting volunteers, NGOs and admins, with Gemini AI triage"
+  "description": "Community impact platform connecting volunteers, NGOs and admins, with AI triage"
 }

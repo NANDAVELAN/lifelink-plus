@@ -44,7 +44,7 @@ export default function Landing() {
               <span className="text-primary-600">Empowering Communities.</span>
             </h1>
             <p className="max-w-2xl mx-auto text-xl text-slate-500 mb-12 leading-relaxed font-medium">
-              Report a community need in plain words. Gemini AI sorts it by category and urgency, verified NGOs take it on, and volunteers join the drives that fit their skills.
+              Report a community need in plain words. AI sorts it by category and urgency, verified NGOs take it on, and volunteers join the drives that fit their skills.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
               <Link to="/register" className="w-full sm:w-auto bg-slate-900 text-white px-10 py-5 rounded-2xl text-lg font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-2 group shadow-2xl shadow-slate-200 hover:scale-105 active:scale-95">
@@ -85,7 +85,7 @@ export default function Landing() {
             <FeatureCard 
               icon={<MessageSquare className="w-7 h-7 text-primary-600" />}
               title="AI triage"
-              desc="Gemini turns a plain-language report into a title, category, urgency and the kind of NGO best placed to help. You check it before it is published."
+              desc="AI turns a plain-language report into a title, category, urgency and the kind of NGO best placed to help. You check it before it is published."
             />
             <FeatureCard 
               icon={<Zap className="w-7 h-7 text-accent-600" />}

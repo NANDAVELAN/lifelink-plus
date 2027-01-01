@@ -1,7 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import dotenv from 'dotenv';
@@ -9,20 +8,18 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.OPENROUTER_MODEL || 'google/gemini-3.1-flash-lite';
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID;
 const RATE_LIMIT = Number(process.env.AI_REQUESTS_PER_MINUTE) || 10;
 
 const CATEGORIES = ['Animal Rescue', 'Medical', 'Disaster', 'Environment', 'Infrastructure', 'Social Support', 'Other'];
 const URGENCIES = ['low', 'medium', 'high', 'critical'];
 
-if (!process.env.GEMINI_API_KEY) console.warn('GEMINI_API_KEY is not set: the AI features will return errors.');
+if (!process.env.OPENROUTER_API_KEY) console.warn('OPENROUTER_API_KEY is not set: the AI features will return errors.');
 if (!PROJECT_ID) throw new Error('Set VITE_FIREBASE_PROJECT_ID (or FIREBASE_PROJECT_ID) so the server can verify sign-ins.');
 
 // Verifying ID tokens only needs the project ID, not a service account.
 initializeApp({ projectId: PROJECT_ID });
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-const model = genAI.getGenerativeModel({ model: MODEL, generationConfig: { responseMimeType: 'application/json' } });
 
 type AuthedRequest = Request & { uid?: string };
 
@@ -53,8 +50,22 @@ function text(value: unknown, max: number): string {
 }
 
 async function askJson(prompt: string): Promise<any> {
-  const result = await model.generateContent(prompt);
-  return JSON.parse(result.response.text());
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      response_format: { type: 'json_object' },
+      provider: { require_parameters: true },
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const data: any = await res.json();
+  // OpenRouter can report a failed generation inside a 200 response.
+  const error = data.error ?? data.choices?.[0]?.error;
+  if (!res.ok || error) throw new Error(`OpenRouter ${error?.code ?? res.status}: ${error?.message ?? 'request failed'}`);
+  return JSON.parse(data.choices[0].message.content);
 }
 
 function strings(value: unknown, max = 8): string[] {

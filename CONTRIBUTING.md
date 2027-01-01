@@ -21,7 +21,7 @@ npm run lint
 npm test
 ```
 
-The type check, tests and build work without any keys. To run the app itself you need your own free Firebase project and a Gemini API key: follow [Run it locally](README.md#run-it-locally).
+The type check, tests and build work without any keys. To run the app itself you need your own free Firebase project and an OpenRouter API key: follow [Run it locally](README.md#run-it-locally).
 
 ## Make your change
 
