@@ -70,8 +70,9 @@ export default function NGODashboard() {
             </p>
           </div>
         </div>
-        <button onClick={() => setIsCampaignModalOpen(true)}
-          className="bg-primary-600 text-white px-8 py-5 rounded-2xl font-bold hover:bg-primary-700 transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary-600/20">
+        <button onClick={() => setIsCampaignModalOpen(true)} disabled={!isApprovedNgo(ngo)}
+          title={isApprovedNgo(ngo) ? undefined : 'Available once an admin approves your organisation'}
+          className="bg-primary-600 text-white px-8 py-5 rounded-2xl font-bold hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary-600/20">
           <Plus className="w-6 h-6" /> Launch campaign
         </button>
       </div>
@@ -100,7 +101,9 @@ export default function NGODashboard() {
           {campaigns.map((c) => <CampaignCard key={c.id} event={c} onCancel={() => run(() => cancelEvent(c))} />)}
           {campaigns.length === 0 && (
             <Empty text="No campaigns yet.">
-              <button onClick={() => setIsCampaignModalOpen(true)} className="mt-4 text-primary-600 font-black text-sm hover:underline">Launch your first drive →</button>
+              {isApprovedNgo(ngo)
+                ? <button onClick={() => setIsCampaignModalOpen(true)} className="mt-4 text-primary-600 font-black text-sm hover:underline">Launch your first drive →</button>
+                : <p className="mt-4 text-amber-700 font-bold text-sm">You can launch drives once an admin approves your organisation.</p>}
             </Empty>
           )}
         </div>

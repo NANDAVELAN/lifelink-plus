@@ -10,7 +10,7 @@ export const CATEGORIES = [
 /** Statuses an NGO may move an assigned case to, in order. */
 export const NGO_STATUS_FLOW: CaseStatus[] = ['assigned', 'ongoing', 'resolved'];
 
-/** Only NGOs an admin has approved may take cases. firestore.rules enforces the same check. */
+/** Only NGOs an admin has approved may take cases or launch events. firestore.rules enforces the same check. */
 export function isApprovedNgo(ngo: Pick<NgoProfile, 'verified' | 'rejected'> | null): boolean {
   return ngo?.verified === true && !ngo.rejected;
 }

@@ -10,7 +10,7 @@ Built with React 19, TypeScript, Tailwind CSS, Express, Firebase Authentication,
 |---|---|---|
 | Report a need: AI suggests the title, category, urgency and the kind of NGO that should help, and the volunteer checks it before publishing | See every open case and, once approved by an admin, take one on | See live platform numbers: volunteers, NGOs, open cases, resolution rate |
 | Follow their reports from *reported* to *resolved*, with a notification at each step | Move their cases through *assigned → ongoing → resolved* | Approve or reject NGOs; only approved NGOs show the *Verified* badge |
-| Browse and join volunteer events, or leave them | Launch events, optionally with an AI-written campaign card and social caption | Change the status of any case |
+| Browse and join volunteer events, or leave them | Launch events once approved, optionally with an AI-written campaign card and social caption | Change the status of any case |
 | Get event recommendations scored against their skills and interests | Cancel an event; everyone who joined is notified | Ask Gemini for three recommendations based on the live numbers |
 | Earn badges for events joined | Track sign-ups per campaign | |
 
@@ -27,7 +27,7 @@ flowchart LR
     S -- prompt --> G[Gemini API]
 ```
 
-- **The browser talks to Firestore directly.** [`firestore.rules`](firestore.rules) enforces who may do what, so the rules, not the UI, are the security boundary. For example: sign-up can only create volunteers or NGOs, an NGO cannot verify itself or take a case before an admin approves it, a user can add or remove only themselves from an event and only while there is room, and profiles (with emails and phone numbers) are private to their owner and admins.
+- **The browser talks to Firestore directly.** [`firestore.rules`](firestore.rules) enforces who may do what, so the rules, not the UI, are the security boundary. For example: sign-up can only create volunteers or NGOs, an NGO cannot verify itself, take a case or launch an event before an admin approves it, a user can add or remove only themselves from an event and only while there is room, and profiles (with emails and phone numbers) are private to their owner and admins.
 - **The server only handles the AI.** Each `/api` route checks the caller's Firebase ID token, limits each user to `AI_REQUESTS_PER_MINUTE` requests, caps the input size, asks Gemini for JSON and validates every field it returns. The Gemini key never reaches the browser.
 - **User text is treated as data.** Reports are wrapped in markers and the model is told not to follow instructions inside them; the category and urgency must come from fixed lists.
 
