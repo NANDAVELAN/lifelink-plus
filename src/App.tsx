@@ -1,17 +1,19 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import VolunteerDashboard from './pages/VolunteerDashboard';
-import NGODashboard from './pages/NGODashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import CasesPage from './pages/CasesPage';
-import EventsPage from './pages/EventsPage';
-import ProfilePage from './pages/ProfilePage';
 import Layout from './components/Layout';
 import type { Role } from './lib/types';
+
+// Downloaded only when opened. Layout shows the loading state.
+const VolunteerDashboard = lazy(() => import('./pages/VolunteerDashboard'));
+const NGODashboard = lazy(() => import('./pages/NGODashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const CasesPage = lazy(() => import('./pages/CasesPage'));
+const EventsPage = lazy(() => import('./pages/EventsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
 export function Spinner() {
   return (
